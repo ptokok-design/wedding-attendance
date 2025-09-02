@@ -2,7 +2,7 @@
   "name": "wedding-attendance-system",
   "version": "1.0.0",
   "description": "婚禮參加回應系統",
-  "main": "server.js",
+  "main": "server-vercel.js",
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js"

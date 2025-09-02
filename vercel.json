@@ -2,17 +2,18 @@
   "version": 2,
   "builds": [
     {
-      "src": "server.js",
+      "src": "server-vercel.js",
       "use": "@vercel/node"
     }
   ],
   "routes": [
     {
+      "src": "/api/(.*)",
+      "dest": "/server-vercel.js"
+    },
+    {
       "src": "/(.*)",
-      "dest": "server.js"
+      "dest": "/$1"
     }
-  ],
-  "env": {
-    "NODE_ENV": "production"
-  }
+  ]
 }
