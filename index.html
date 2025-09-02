@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>婚禮邀請</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+
+        
+        <!-- 婚禮圖片 -->
+        <div class="hero-section">
+            <img src="wedding-invitation.png" alt="婚禮邀請" class="hero-image">
+        </div>
+
+        <!-- 參與按鈕 -->
+        <section class="attendance-section">
+            <div class="attendance-buttons">
+                <button class="attendance-btn yes-btn" data-attendance="yes">
+                    <span class="btn-icon">✅</span>
+                    <span class="btn-text">會參加</span>
+                </button>
+                <button class="attendance-btn no-btn" data-attendance="no">
+                    <span class="btn-icon">❌</span>
+                    <span class="btn-text">無法參加</span>
+                </button>
+            </div>
+            
+            <!-- 參加表單 -->
+            <div class="attendance-form" id="attendanceForm" style="display: none;">
+                
+                <div class="form-group">
+                    <label for="attendance-guest-name">您的姓名 *</label>
+                    <input type="text" id="attendance-guest-name" placeholder="請輸入您的姓名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="guest-phone">聯絡電話 *</label>
+                    <input type="text" id="guest-phone" placeholder="請輸入您的電話號碼" maxlength="11" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>會否攜眷或寵物？</label>
+                    <div class="companion-controls">
+                        <div class="companion-item">
+                            <span class="companion-label">攜眷人數</span>
+                            <div class="quantity-control">
+                                <button type="button" class="quantity-btn minus" data-type="family">-</button>
+                                <span class="quantity-display" id="familyQuantity">0</span>
+                                <button type="button" class="quantity-btn plus" data-type="family">+</button>
+                            </div>
+                        </div>
+                        <div class="companion-item">
+                            <div class="companion-label-container">
+                                <span class="companion-label">寵物數量</span>
+                                <div class="pet-sticker">
+                                    <img src="dog1.PNG" alt="可愛狗狗" class="dog-sticker">
+                                </div>
+                            </div>
+                            <div class="quantity-control">
+                                <button type="button" class="quantity-btn minus" data-type="pet">-</button>
+                                <span class="quantity-display" id="petQuantity">0</span>
+                                <button type="button" class="quantity-btn plus" data-type="pet">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <button class="submit-attendance-btn" id="submitAttendance">確認參加</button>
+            </div>
+            
+            <!-- 無法參加表單 -->
+            <div class="attendance-form" id="noAttendanceForm" style="display: none;">
+                
+                <div class="form-group">
+                    <label for="no-attendance-guest-name">您的姓名 *</label>
+                    <input type="text" id="no-attendance-guest-name" placeholder="請輸入您的姓名" required>
+                </div>
+                
+                <button class="submit-attendance-btn" id="submitNoAttendance">確認不參加</button>
+            </div>
+        </section>
+
+        <!-- 婚禮詳情 -->
+        <section class="details-section" style="display: none;">
+            <div class="detail-item">
+                <div class="icon">📅</div>
+                <div class="detail-content">
+                    <h3>日期時間</h3>
+                    <p class="date-time-clickable" onclick="addToCalendar()">
+                        2025年11月22日 16:30-23:00
+                    </p>
+                </div>
+            </div>
+            
+            <div class="detail-item">
+                <div class="icon">📍</div>
+                <div class="detail-content">
+                    <h3>地點</h3>
+                    <p class="location-clickable" onclick="openGoogleMaps()">淺水灣ClubONE Repulse Bay</p>
+                </div>
+            </div>
+        </section>
+
+
+
+        <!-- 留言板 -->
+        <section class="message-section">
+            <h2>留言給新人</h2>
+            <div class="message-form">
+                <div class="form-group">
+                    <label for="guestMessage">留言 *</label>
+                    <textarea id="guestMessage" rows="4" placeholder="有咩想同我哋講？" required></textarea>
+                </div>
+                
+                <button class="submit-message-btn" id="submitMessage">送出留言</button>
+            </div>
+        </section>
+
+        <!-- 留言列表 -->
+        <section class="messages-list-section">
+            <h2>賓客留言</h2>
+            <div class="messages-list" id="messagesList">
+                <!-- 留言會在這裡動態顯示 -->
+            </div>
+        </section>
+
+    </div>
+
+    <script src="script-simple.js"></script>
+</body>
+</html>

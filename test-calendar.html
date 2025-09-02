@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apple 日曆功能測試</title>
+    <style>
+        body {
+            font-family: 'Noto Sans TC', sans-serif;
+            max-width: 600px;
+            margin: 50px auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-button {
+            background: #d2b48c;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-size: 16px;
+            cursor: pointer;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+        .test-button:hover {
+            background: #c19a6b;
+            transform: translateY(-2px);
+        }
+        .success-message {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #27ae60;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            z-index: 1000;
+            opacity: 1;
+            transition: all 0.3s ease;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body>
+    <h1>Apple 日曆功能測試</h1>
+    
+    <div class="test-section">
+        <h2>測試 Apple 日曆功能</h2>
+        <p>點擊下面的按鈕來測試 Apple 日曆功能：</p>
+        <button class="test-button" onclick="addToCalendar()">📅 添加到 Apple 日曆</button>
+        <button class="test-button" onclick="addToAppleCalendar()">📅 添加到 Apple 日曆 (直接函數)</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>測試 Google Maps 功能</h2>
+        <p>點擊下面的按鈕來測試 Google Maps 功能：</p>
+        <button class="test-button" onclick="openGoogleMaps()">📍 開啟地圖</button>
+    </div>
+    
+    <div class="test-section">
+        <h2>測試訊息顯示</h2>
+        <p>點擊下面的按鈕來測試訊息顯示功能：</p>
+        <button class="test-button" onclick="showMessage('這是一條成功訊息！')">✅ 顯示成功訊息</button>
+        <button class="test-button" onclick="showMessage('這是一條錯誤訊息！', 'error')">❌ 顯示錯誤訊息</button>
+    </div>
+
+    <script src="script-simple.js"></script>
+</body>
+</html>

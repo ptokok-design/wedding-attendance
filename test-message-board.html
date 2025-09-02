@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言板功能測試</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>留言板功能測試</h1>
+        
+        <!-- 留言板 -->
+        <section class="message-section">
+            <h2>留言給新人</h2>
+            <div class="message-form">
+                <div class="form-group">
+                    <label for="guestName">您的姓名 *</label>
+                    <input type="text" id="guestName" placeholder="請輸入您的姓名" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="guestMessage">留言 *</label>
+                    <textarea id="guestMessage" rows="4" placeholder="想對新人說的話..." required></textarea>
+                </div>
+                
+                <button class="submit-message-btn" id="submitMessage">送出留言</button>
+            </div>
+        </section>
+
+        <!-- 留言列表 -->
+        <section class="messages-list-section">
+            <h2>賓客留言</h2>
+            <div class="messages-list" id="messagesList">
+                <!-- 留言會在這裡動態顯示 -->
+            </div>
+        </section>
+    </div>
+
+    <script src="script-simple.js"></script>
+</body>
+</html>

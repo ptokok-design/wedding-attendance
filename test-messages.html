@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>留言功能測試</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .message-item {
+            background: #f8f9fa;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border-left: 4px solid #007bff;
+        }
+        .message-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+            font-size: 0.9em;
+            color: #666;
+        }
+        .message-content {
+            color: #333;
+        }
+        button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin: 5px;
+        }
+        button:hover {
+            background: #0056b3;
+        }
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+        .success {
+            color: #155724;
+            background: #d4edda;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>留言功能測試</h1>
+    
+    <div class="test-section">
+        <h2>1. 測試API連接</h2>
+        <button onclick="testAPI()">測試API連接</button>
+        <div id="apiResult"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>2. 載入留言</h2>
+        <button onclick="loadMessages()">載入留言</button>
+        <div id="messagesList"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>3. 新增留言</h2>
+        <input type="text" id="testName" placeholder="姓名" value="測試用戶">
+        <textarea id="testMessage" placeholder="留言內容" rows="3" style="width: 100%; margin: 10px 0;"></textarea>
+        <button onclick="addMessage()">新增留言</button>
+        <div id="addResult"></div>
+    </div>
+
+    <script>
+        // 測試API連接
+        async function testAPI() {
+            const resultDiv = document.getElementById('apiResult');
+            try {
+                const apiUrl = window.location.protocol === 'file:' 
+                    ? 'http://localhost:3000/api/messages'
+                    : '/api/messages';
+                
+                resultDiv.innerHTML = `<div class="success">正在測試API: ${apiUrl}</div>`;
+                
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+                }
+                
+                const data = await response.json();
+                resultDiv.innerHTML = `<div class="success">API連接成功！目前有 ${data.length} 條留言</div>`;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">API連接失敗: ${error.message}</div>`;
+            }
+        }
+        
+        // 載入留言
+        async function loadMessages() {
+            const messagesList = document.getElementById('messagesList');
+            try {
+                const apiUrl = window.location.protocol === 'file:' 
+                    ? 'http://localhost:3000/api/messages'
+                    : '/api/messages';
+                
+                const response = await fetch(apiUrl);
+                if (!response.ok) {
+                    throw new Error(`獲取留言失敗: ${response.status}`);
+                }
+                
+                const messages = await response.json();
+                
+                if (messages.length === 0) {
+                    messagesList.innerHTML = '<p style="text-align: center; color: #95a5a6; font-style: italic;">還沒有留言</p>';
+                    return;
+                }
+                
+                // 按時間排序，最新的在前面
+                messages.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                
+                let html = '';
+                messages.forEach(message => {
+                    const messageTime = message.timestamp ? 
+                        new Date(message.timestamp).toLocaleString('zh-Hant') : 
+                        '未知時間';
+                    
+                    html += `
+                        <div class="message-item">
+                            <div class="message-header">
+                                <span class="message-author">${escapeHtml(message.name)}</span>
+                                <span class="message-time">${messageTime}</span>
+                            </div>
+                            <div class="message-content">${escapeHtml(message.message)}</div>
+                        </div>
+                    `;
+                });
+                
+                messagesList.innerHTML = html;
+                
+            } catch (error) {
+                messagesList.innerHTML = `<div class="error">載入留言失敗: ${error.message}</div>`;
+            }
+        }
+        
+        // 新增留言
+        async function addMessage() {
+            const name = document.getElementById('testName').value.trim();
+            const message = document.getElementById('testMessage').value.trim();
+            const resultDiv = document.getElementById('addResult');
+            
+            if (!name || !message) {
+                resultDiv.innerHTML = '<div class="error">請填寫姓名和留言內容</div>';
+                return;
+            }
+            
+            try {
+                const apiUrl = window.location.protocol === 'file:' 
+                    ? 'http://localhost:3000/api/messages'
+                    : '/api/messages';
+                
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        name: name,
+                        message: message
+                    })
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`提交失敗: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                resultDiv.innerHTML = '<div class="success">留言提交成功！</div>';
+                document.getElementById('testMessage').value = '';
+                
+                // 重新載入留言
+                setTimeout(loadMessages, 1000);
+                
+            } catch (error) {
+                resultDiv.innerHTML = `<div class="error">留言提交失敗: ${error.message}</div>`;
+            }
+        }
+        
+        // 轉義HTML字符
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // 頁面載入時自動測試API
+        window.onload = function() {
+            testAPI();
+        };
+    </script>
+</body>
+</html>

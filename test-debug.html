@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>測試頁面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .test-section {
+            background: rgba(255,255,255,0.1);
+            padding: 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        button {
+            padding: 10px 20px;
+            margin: 10px;
+            border: none;
+            border-radius: 5px;
+            background: #4CAF50;
+            color: white;
+            cursor: pointer;
+        }
+        button:hover {
+            background: #45a049;
+        }
+        .form {
+            display: none;
+            background: rgba(255,255,255,0.2);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <h1>JavaScript 測試</h1>
+    
+    <div class="test-section">
+        <h2>參與按鈕測試</h2>
+        <button class="attendance-btn" data-attendance="yes">會參加</button>
+        <button class="attendance-btn" data-attendance="no">無法參加</button>
+        
+        <div class="form" id="attendanceForm">
+            <h3>參加表單</h3>
+            <input type="text" id="attendance-guest-name" placeholder="您的姓名">
+            <input type="text" id="guest-phone" placeholder="聯絡電話">
+            <button id="submitAttendance">確認參加</button>
+        </div>
+        
+        <div class="form" id="noAttendanceForm">
+            <h3>無法參加表單</h3>
+            <input type="text" id="no-attendance-guest-name" placeholder="您的姓名">
+            <button id="submitNoAttendance">確認不參加</button>
+        </div>
+    </div>
+
+    <script>
+        console.log('測試頁面載入完成');
+        
+        // 簡化版的參與按鈕邏輯
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('DOM載入完成');
+            
+            const attendanceButtons = document.querySelectorAll('.attendance-btn');
+            const attendanceForm = document.getElementById('attendanceForm');
+            const noAttendanceForm = document.getElementById('noAttendanceForm');
+            
+            console.log('找到按鈕數量:', attendanceButtons.length);
+            console.log('找到參加表單:', attendanceForm);
+            console.log('找到無法參加表單:', noAttendanceForm);
+            
+            attendanceButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    console.log('按鈕被點擊:', this.getAttribute('data-attendance'));
+                    
+                    const attendance = this.getAttribute('data-attendance');
+                    
+                    // 隱藏所有表單
+                    attendanceForm.style.display = 'none';
+                    noAttendanceForm.style.display = 'none';
+                    
+                    // 根據選擇顯示對應的表單
+                    if (attendance === 'yes') {
+                        attendanceForm.style.display = 'block';
+                        console.log('顯示參加表單');
+                    } else {
+                        noAttendanceForm.style.display = 'block';
+                        console.log('顯示無法參加表單');
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>

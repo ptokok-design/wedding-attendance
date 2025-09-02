@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>婚禮統計 - 參加回應統計表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', 'Microsoft JhengHei', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #d2b48c 0%, #b8860b 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            padding: 30px;
+            background: #f8f9fa;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #d2b48c;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #d2b48c;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 1rem;
+        }
+
+        .controls {
+            padding: 20px 30px;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e9ecef;
+        }
+
+        .filter-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .filter-group {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .filter-group label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            padding: 8px 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .filter-group select:focus,
+        .filter-group input:focus {
+            outline: none;
+            border-color: #d2b48c;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: #d2b48c;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #b8860b;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+
+        .table-container {
+            padding: 30px;
+            overflow-x: auto;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+
+        .stats-table th {
+            background: linear-gradient(135deg, #d2b48c 0%, #b8860b 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .stats-table td {
+            padding: 12px;
+            border-bottom: 1px solid #e9ecef;
+            font-size: 14px;
+        }
+
+        .stats-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        .stats-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .status-attending {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-not-attending {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .timestamp {
+            color: #666;
+            font-size: 12px;
+        }
+
+        .message-cell {
+            max-width: 200px;
+            word-wrap: break-word;
+            line-height: 1.4;
+        }
+
+        .phone-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .quantity-cell {
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .total-people {
+            background: #e8f5e8;
+            color: #2d5a2d;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+        }
+
+        .loading::after {
+            content: '';
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #d2b48c;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-left: 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 50px;
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        .export-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .stats-summary {
+                grid-template-columns: 1fr;
+                padding: 20px;
+            }
+            
+            .filter-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                justify-content: space-between;
+            }
+            
+            .table-container {
+                padding: 15px;
+            }
+            
+            .stats-table {
+                font-size: 12px;
+            }
+            
+            .stats-table th,
+            .stats-table td {
+                padding: 8px 6px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🎉 婚禮統計</h1>
+            <p>參加回應統計表</p>
+        </div>
+
+        <div class="stats-summary">
+            <div class="stat-card">
+                <div class="stat-number" id="totalResponses">-</div>
+                <div class="stat-label">總回應數</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalAttending">-</div>
+                <div class="stat-label">參加人數</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalNotAttending">-</div>
+                <div class="stat-label">無法參加</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="totalGuests">-</div>
+                <div class="stat-label">總賓客人數</div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="filter-controls">
+                <div class="filter-group">
+                    <label for="statusFilter">狀態篩選:</label>
+                    <select id="statusFilter">
+                        <option value="all">全部</option>
+                        <option value="attending">參加</option>
+                        <option value="not-attending">無法參加</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label for="searchInput">搜尋姓名:</label>
+                    <input type="text" id="searchInput" placeholder="輸入姓名...">
+                </div>
+                <button class="btn btn-primary" onclick="refreshData()">🔄 重新整理</button>
+                <button class="btn btn-secondary" onclick="exportToCSV()">📊 匯出CSV</button>
+            </div>
+        </div>
+
+        <div class="table-container">
+            <div id="loadingIndicator" class="loading">載入中...</div>
+            <div id="noDataMessage" class="no-data" style="display: none;">
+                暫無數據
+            </div>
+            
+            <!-- 詳細答案摘要 -->
+            <div id="detailedSummary" style="display: none; margin-bottom: 30px;">
+                <h3 style="color: #d2b48c; margin-bottom: 20px; text-align: center;">📋 每個人詳細答案摘要</h3>
+                <div id="summaryCards" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px;">
+                </div>
+            </div>
+            
+            <table class="stats-table" id="statsTable" style="display: none;">
+                <thead>
+                    <tr>
+                        <th>序號</th>
+                        <th>姓名</th>
+                        <th>參加狀態</th>
+                        <th>聯絡電話</th>
+                        <th>攜眷人數</th>
+                        <th>攜寵物數</th>
+                        <th>總人數</th>
+                        <th>留言/備註</th>
+                        <th>回應時間</th>
+                    </tr>
+                </thead>
+                <tbody id="statsTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        let allResponses = [];
+        let filteredResponses = [];
+
+        // 頁面載入時初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            loadStatsData();
+            setupEventListeners();
+        });
+
+        // 設置事件監聽器
+        function setupEventListeners() {
+            document.getElementById('statusFilter').addEventListener('change', filterData);
+            document.getElementById('searchInput').addEventListener('input', filterData);
+        }
+
+        // 載入統計數據
+        async function loadStatsData() {
+            try {
+                showLoading(true);
+                
+                // 獲取參加統計
+                const statsResponse = await fetch('/api/attendance');
+                const statsData = await statsResponse.json();
+                
+                // 獲取詳細回應數據
+                const responsesResponse = await fetch('/api/attendance/detailed');
+                const responsesData = await responsesResponse.json();
+                
+                allResponses = responsesData.responses || [];
+                filteredResponses = [...allResponses];
+                
+                // 更新統計摘要
+                updateStatsSummary(statsData);
+                
+                // 更新表格
+                updateStatsTable();
+                
+                showLoading(false);
+                
+            } catch (error) {
+                console.error('載入數據失敗:', error);
+                showError('載入數據失敗，請稍後再試');
+                showLoading(false);
+            }
+        }
+
+        // 更新統計摘要
+        function updateStatsSummary(stats) {
+            document.getElementById('totalResponses').textContent = stats.total || 0;
+            document.getElementById('totalAttending').textContent = stats.attending || 0;
+            document.getElementById('totalNotAttending').textContent = stats.notAttending || 0;
+            
+            // 計算總賓客人數（包括攜眷）
+            const totalGuests = allResponses.reduce((sum, response) => {
+                if (response.attending) {
+                    return sum + 1 + (response.familyQuantity || 0);
+                }
+                return sum + 1;
+            }, 0);
+            document.getElementById('totalGuests').textContent = totalGuests;
+        }
+
+        // 更新統計表格
+        function updateStatsTable() {
+            const tableBody = document.getElementById('statsTableBody');
+            const table = document.getElementById('statsTable');
+            const noDataMessage = document.getElementById('noDataMessage');
+            const detailedSummary = document.getElementById('detailedSummary');
+            
+            if (filteredResponses.length === 0) {
+                table.style.display = 'none';
+                detailedSummary.style.display = 'none';
+                noDataMessage.style.display = 'block';
+                return;
+            }
+            
+            table.style.display = 'table';
+            detailedSummary.style.display = 'block';
+            noDataMessage.style.display = 'none';
+            
+            // 更新詳細答案摘要
+            updateDetailedSummary();
+            
+            tableBody.innerHTML = '';
+            
+            filteredResponses.forEach((response, index) => {
+                const row = document.createElement('tr');
+                
+                const timestamp = new Date(response.timestamp);
+                const formattedTime = timestamp.toLocaleString('zh-Hant', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                // 計算總人數（本人 + 攜眷）
+                const totalPeople = response.attending ? (1 + (response.familyQuantity || 0)) : 1;
+                
+                row.innerHTML = `
+                    <td>${index + 1}</td>
+                    <td><strong>${response.name}</strong></td>
+                    <td>
+                        <span class="status-badge ${response.attending ? 'status-attending' : 'status-not-attending'}">
+                            ${response.attending ? '✅ 參加' : '❌ 無法參加'}
+                        </span>
+                    </td>
+                    <td class="phone-cell">${response.phone || '-'}</td>
+                    <td class="quantity-cell">${response.familyQuantity || 0} 人</td>
+                    <td class="quantity-cell">${response.petQuantity || 0} 隻</td>
+                    <td class="total-people">${totalPeople} 人</td>
+                    <td class="message-cell">${response.message || '-'}</td>
+                    <td class="timestamp">${formattedTime}</td>
+                `;
+                
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 更新詳細答案摘要
+        function updateDetailedSummary() {
+            const summaryCards = document.getElementById('summaryCards');
+            summaryCards.innerHTML = '';
+            
+            filteredResponses.forEach((response, index) => {
+                const card = document.createElement('div');
+                card.style.cssText = `
+                    background: white;
+                    border-radius: 10px;
+                    padding: 20px;
+                    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                    border-left: 5px solid ${response.attending ? '#28a745' : '#dc3545'};
+                `;
+                
+                const timestamp = new Date(response.timestamp);
+                const formattedTime = timestamp.toLocaleString('zh-Hant', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+                
+                const totalPeople = response.attending ? (1 + (response.familyQuantity || 0)) : 1;
+                
+                card.innerHTML = `
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                        <h4 style="margin: 0; color: #333; font-size: 1.2rem;">${index + 1}. ${response.name}</h4>
+                        <span class="status-badge ${response.attending ? 'status-attending' : 'status-not-attending'}" style="font-size: 12px;">
+                            ${response.attending ? '✅ 參加' : '❌ 無法參加'}
+                        </span>
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
+                        <div><strong>📞 電話:</strong> ${response.phone || '未提供'}</div>
+                        <div><strong>👥 攜眷:</strong> ${response.familyQuantity || 0} 人</div>
+                        <div><strong>🐕 寵物:</strong> ${response.petQuantity || 0} 隻</div>
+                        <div><strong>👨‍👩‍👧‍👦 總人數:</strong> ${totalPeople} 人</div>
+                    </div>
+                    ${response.message ? `<div style="margin-bottom: 10px;"><strong>💬 留言:</strong><br><span style="color: #666; font-style: italic;">${response.message}</span></div>` : ''}
+                    <div style="font-size: 12px; color: #999; text-align: right;">
+                        📅 ${formattedTime}
+                    </div>
+                `;
+                
+                summaryCards.appendChild(card);
+            });
+        }
+
+        // 篩選數據
+        function filterData() {
+            const statusFilter = document.getElementById('statusFilter').value;
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            
+            filteredResponses = allResponses.filter(response => {
+                // 狀態篩選
+                let statusMatch = true;
+                if (statusFilter === 'attending') {
+                    statusMatch = response.attending === true;
+                } else if (statusFilter === 'not-attending') {
+                    statusMatch = response.attending === false;
+                }
+                
+                // 姓名搜尋
+                const nameMatch = response.name.toLowerCase().includes(searchTerm);
+                
+                return statusMatch && nameMatch;
+            });
+            
+            updateStatsTable();
+        }
+
+        // 重新整理數據
+        function refreshData() {
+            loadStatsData();
+        }
+
+        // 匯出CSV
+        function exportToCSV() {
+            if (filteredResponses.length === 0) {
+                alert('沒有數據可以匯出');
+                return;
+            }
+            
+            const headers = ['序號', '姓名', '參加狀態', '聯絡電話', '攜眷人數', '攜寵物數', '總人數', '留言/備註', '回應時間'];
+            const csvContent = [
+                headers.join(','),
+                ...filteredResponses.map((response, index) => {
+                    const timestamp = new Date(response.timestamp);
+                    const formattedTime = timestamp.toLocaleString('zh-Hant');
+                    const totalPeople = response.attending ? (1 + (response.familyQuantity || 0)) : 1;
+                    
+                    return [
+                        index + 1,
+                        `"${response.name}"`,
+                        response.attending ? '參加' : '無法參加',
+                        `"${response.phone || ''}"`,
+                        response.familyQuantity || 0,
+                        response.petQuantity || 0,
+                        totalPeople,
+                        `"${(response.message || '').replace(/"/g, '""')}"`,
+                        `"${formattedTime}"`
+                    ].join(',');
+                })
+            ].join('\n');
+            
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', `婚禮統計_${new Date().toISOString().split('T')[0]}.csv`);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        // 顯示載入狀態
+        function showLoading(show) {
+            const loadingIndicator = document.getElementById('loadingIndicator');
+            const table = document.getElementById('statsTable');
+            const noDataMessage = document.getElementById('noDataMessage');
+            
+            if (show) {
+                loadingIndicator.style.display = 'block';
+                table.style.display = 'none';
+                noDataMessage.style.display = 'none';
+            } else {
+                loadingIndicator.style.display = 'none';
+            }
+        }
+
+        // 顯示錯誤訊息
+        function showError(message) {
+            const noDataMessage = document.getElementById('noDataMessage');
+            noDataMessage.textContent = message;
+            noDataMessage.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
